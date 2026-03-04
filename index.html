@@ -1,0 +1,1018 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>RKYND — KOL & Affiliate (Realtime)</title>
+  <style>
+    :root{
+      --bg:#0b0f17; --panel:#101826; --panel2:#0f1522;
+      --line:#1f2a3f; --text:#e8eefc; --muted:#a8b3cf;
+      --accent:#6ea8ff; --good:#38d996; --bad:#ff5c7a; --warn:#ffcc66;
+      --radius:16px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", sans-serif;
+    }
+    *{box-sizing:border-box}
+    body{margin:0; font-family:var(--sans); background:var(--bg); color:var(--text)}
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    header{
+      position:sticky; top:0; z-index:10;
+      background:linear-gradient(180deg, rgba(16,24,38,.95), rgba(16,24,38,.75));
+      border-bottom:1px solid var(--line);
+      padding:12px 14px;
+      backdrop-filter: blur(8px);
+    }
+    .bar{max-width:1200px; margin:0 auto; display:flex; gap:10px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+    .brand{display:flex; gap:10px; align-items:center}
+    .logo{
+      width:36px; height:36px; border-radius:12px;
+      background:linear-gradient(135deg, #6ea8ff, #9b7bff 55%, #ff6ea8);
+      display:grid; place-items:center; font-weight:900; color:#0b0f17;
+    }
+    .title{display:grid; gap:2px}
+    .title b{font-size:14px}
+    .title small{color:var(--muted); font-size:12px}
+
+    .row{display:flex; gap:8px; align-items:center; flex-wrap:wrap}
+    select,input,button,textarea{
+      border:1px solid var(--line);
+      background:rgba(16,24,38,.85);
+      color:var(--text);
+      border-radius:12px;
+      padding:10px 12px;
+      outline:none;
+      font-family:var(--sans);
+    }
+    input[type="number"], input[type="date"]{font-family:var(--mono)}
+    button{cursor:pointer; font-weight:800}
+    button.primary{border-color:#35507a; background:rgba(110,168,255,.20)}
+    button.danger{border-color:#5b2c39; background:rgba(255,92,122,.12)}
+    button.ghost{background:rgba(16,24,38,.35)}
+    button:disabled{opacity:.5; cursor:not-allowed}
+
+    main{max-width:1200px; margin:0 auto; padding:16px}
+    .tabs{display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 14px}
+    .tab{
+      padding:10px 12px; border-radius:999px;
+      border:1px solid var(--line);
+      background:rgba(16,24,38,.55);
+      color:var(--muted);
+      font-weight:800;
+    }
+    .tab.active{color:var(--text); border-color:#2f4164; background:rgba(110,168,255,.12)}
+
+    .grid{display:grid; grid-template-columns:1.25fr .75fr; gap:12px}
+    @media (max-width: 980px){ .grid{grid-template-columns:1fr} }
+
+    .card{
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      background:rgba(16,24,38,.72);
+      overflow:hidden;
+    }
+    .head{
+      padding:14px; border-bottom:1px solid var(--line);
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,0));
+    }
+    .head h2{margin:0; font-size:14px}
+    .head .hint{color:var(--muted); font-size:12px}
+    .body{padding:14px}
+
+    .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:10px}
+    @media (max-width:980px){ .kpis{grid-template-columns:repeat(2,1fr)} }
+    .kpi{
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:rgba(15,21,34,.65);
+      padding:12px;
+    }
+    .kpi .label{font-size:11px; color:var(--muted); font-weight:800}
+    .kpi .value{margin-top:6px; font-size:18px; font-weight:900}
+    .kpi.good .value{color:var(--good)}
+    .kpi.bad .value{color:var(--bad)}
+    .kpi.warn .value{color:var(--warn)}
+    .kpi .sub{margin-top:4px; font-size:11px; color:var(--muted)}
+
+    .form{display:grid; gap:10px}
+    .two{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    @media (max-width:980px){ .two{grid-template-columns:1fr} }
+    .field{display:grid; gap:6px}
+    .field label{font-size:12px; color:var(--muted); font-weight:800}
+    textarea{min-height:90px; resize:vertical}
+    .muted{color:var(--muted)}
+    .pill{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      background:rgba(15,21,34,.55);
+      color:var(--muted);
+      font-size:12px;
+      font-family:var(--mono);
+    }
+    .pill.good{color:var(--good); border-color:rgba(56,217,150,.35); background:rgba(56,217,150,.08)}
+    .pill.warn{color:var(--warn); border-color:rgba(255,204,102,.35); background:rgba(255,204,102,.08)}
+    .pill.bad{color:var(--bad); border-color:rgba(255,92,122,.35); background:rgba(255,92,122,.08)}
+
+    table{width:100%; border-collapse:collapse}
+    th,td{padding:10px 10px; border-bottom:1px solid var(--line); font-size:13px; vertical-align:top}
+    th{font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; text-align:left}
+    tr:hover td{background:rgba(110,168,255,.05)}
+    .actions{display:flex; gap:8px; flex-wrap:wrap}
+    .small{font-size:12px}
+    .hide{display:none}
+
+    .toast{
+      position:fixed; right:14px; bottom:14px; z-index:99;
+      display:grid; gap:8px;
+      width:min(420px, calc(100vw - 28px));
+    }
+    .toast .msg{
+      border:1px solid var(--line);
+      border-radius:14px;
+      padding:12px 12px;
+      background:rgba(16,24,38,.92);
+      box-shadow:0 12px 30px rgba(0,0,0,.35);
+      display:flex; gap:10px; align-items:flex-start; justify-content:space-between;
+    }
+    .toast .msg b{display:block; font-size:13px}
+    .toast .msg small{display:block; margin-top:2px; color:var(--muted)}
+    .toast .msg.good{border-color:rgba(56,217,150,.35)}
+    .toast .msg.bad{border-color:rgba(255,92,122,.35)}
+    .toast .msg.warn{border-color:rgba(255,204,102,.35)}
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <div class="brand">
+      <div class="logo">R</div>
+      <div class="title">
+        <b>RKYND — KOL & Affiliate (Realtime)</b>
+        <small id="status">Belum login</small>
+      </div>
+    </div>
+
+    <div class="row">
+      <select id="yearSel" title="Tahun"></select>
+      <select id="monthSel" title="Bulan"></select>
+      <button id="reloadBtn" class="ghost">Reload</button>
+      <button id="logoutBtn" class="danger hide">Logout</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card" id="loginCard">
+    <div class="head">
+      <div>
+        <h2>Login</h2>
+        <div class="hint">Email/password dari Supabase Users</div>
+      </div>
+      <div class="row">
+        <span class="pill warn">Operator: insert only</span>
+        <span class="pill good">Manager: full</span>
+      </div>
+    </div>
+    <div class="body">
+      <div class="two">
+        <div class="field">
+          <label>Email</label>
+          <input id="email" placeholder="email" autocomplete="username"/>
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="password" type="password" placeholder="password" autocomplete="current-password"/>
+        </div>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button id="loginBtn" class="primary">Login</button>
+        <span class="muted small">Jika profile belum ada, sistem buat profile operator otomatis.</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="hide">
+    <div class="tabs" id="tabs"></div>
+    <div id="view"></div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+  import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+  // =========================
+  // PUNYA KAMU (Connect → API Keys)
+  const SUPABASE_URL = "https://kktnlhpumezpkwarmeuy.supabase.co";
+  const SUPABASE_KEY = "sb_publishable_T4A7FeUZfP4w6JS84ZV20Q_QTaSiLFY";
+  // =========================
+
+  const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  const $ = (id)=>document.getElementById(id);
+
+  const TABS = [
+    {id:"dashboard", label:"Dashboard"},
+    {id:"input", label:"Input"},
+    {id:"partners", label:"Partner"},
+    {id:"data", label:"Data"},
+    {id:"help", label:"Help"}
+  ];
+
+  const State = {
+    tab:"dashboard",
+    year: new Date().getFullYear(),
+    month: new Date().getMonth()+1,
+    user:null,
+    role:null,
+    fullName:null,
+    channel:null,
+    partners:[],
+    content:[],
+    expenses:[],
+    payments:[]
+  };
+
+  const pad2 = (n)=>String(n).padStart(2,"0");
+  const monthName = (m)=>["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"][m-1];
+  const rupiah = (n)=>Number(n||0).toLocaleString("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0});
+
+  function toast(type, title, detail){
+    const wrap = $("toast");
+    const el = document.createElement("div");
+    el.className = "msg " + (type||"");
+    el.innerHTML = `
+      <div>
+        <b>${escapeHtml(title||"Info")}</b>
+        <small>${escapeHtml(detail||"")}</small>
+      </div>
+      <button class="ghost" style="padding:6px 10px;border-radius:10px">x</button>
+    `;
+    el.querySelector("button").onclick = ()=> el.remove();
+    wrap.appendChild(el);
+    setTimeout(()=>{ if(el.isConnected) el.remove(); }, 4500);
+  }
+
+  function escapeHtml(s){
+    return String(s ?? "").replace(/[&<>"']/g, (c)=>({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;" }[c]));
+  }
+
+  function dateRange(y,m){
+    const from = `${y}-${pad2(m)}-01`;
+    const nextM = (m===12)?1:(m+1);
+    const nextY = (m===12)?(y+1):y;
+    const to = `${nextY}-${pad2(nextM)}-01`;
+    return {from,to};
+  }
+
+  function inSelectedMonth(dateISO){
+    if(!dateISO) return false;
+    const [y,m] = String(dateISO).split("-").map(Number);
+    return y===State.year && m===State.month;
+  }
+
+  function setSelectors(){
+    const ySel = $("yearSel");
+    const mSel = $("monthSel");
+    ySel.innerHTML = "";
+    mSel.innerHTML = "";
+
+    for(let y=State.year-2; y<=State.year+1; y++){
+      const opt = document.createElement("option");
+      opt.value = y; opt.textContent = y;
+      if(y===State.year) opt.selected = true;
+      ySel.appendChild(opt);
+    }
+    for(let m=1;m<=12;m++){
+      const opt = document.createElement("option");
+      opt.value = m; opt.textContent = `${monthName(m)} (${pad2(m)})`;
+      if(m===State.month) opt.selected = true;
+      mSel.appendChild(opt);
+    }
+
+    ySel.onchange = ()=>{ State.year = Number(ySel.value); loadMonth(); };
+    mSel.onchange = ()=>{ State.month = Number(mSel.value); loadMonth(); };
+  }
+
+  function setTabs(){
+    const tabsEl = $("tabs");
+    tabsEl.innerHTML = "";
+    for(const t of TABS){
+      const b = document.createElement("button");
+      b.className = "tab" + (State.tab===t.id ? " active" : "");
+      b.textContent = t.label;
+      b.onclick = ()=>{ State.tab=t.id; render(); };
+      tabsEl.appendChild(b);
+    }
+  }
+
+  function setAuthUI(loggedIn){
+    $("loginCard").classList.toggle("hide", loggedIn);
+    $("app").classList.toggle("hide", !loggedIn);
+    $("logoutBtn").classList.toggle("hide", !loggedIn);
+  }
+
+  async function ensureProfile(){
+    const res = await supabase
+      .from("profiles")
+      .select("full_name, role")
+      .eq("id", State.user.id)
+      .maybeSingle();
+
+    if(res.error) throw res.error;
+
+    // jika belum ada profile -> buat operator otomatis
+    if(!res.data){
+      const full = State.user.email || "Operator";
+      const ins = await supabase
+        .from("profiles")
+        .insert([{ id: State.user.id, full_name: full, role: "operator" }]);
+      if(ins.error) throw ins.error;
+
+      State.fullName = full;
+      State.role = "operator";
+      return;
+    }
+
+    State.fullName = res.data.full_name || State.user.email;
+    State.role = res.data.role;
+  }
+
+  async function loadMonth(){
+    if(!State.user) return;
+
+    const {from,to} = dateRange(State.year, State.month);
+
+    const p = await supabase.from("partners").select("*").order("created_at",{ascending:false});
+    if(p.error){ toast("bad","Load partners gagal", p.error.message); }
+    State.partners = p.data || [];
+
+    const [c,e,pm] = await Promise.all([
+      supabase.from("content").select("*").gte("date", from).lt("date", to).order("date",{ascending:false}),
+      supabase.from("expenses").select("*").gte("date", from).lt("date", to).order("date",{ascending:false}),
+      supabase.from("payments").select("*").gte("date", from).lt("date", to).order("date",{ascending:false}),
+    ]);
+
+    if(c.error){ toast("bad","Load content gagal", c.error.message); }
+    if(e.error){ toast("bad","Load expenses gagal", e.error.message); }
+    if(pm.error){ toast("bad","Load payments gagal", pm.error.message); }
+
+    State.content = c.data || [];
+    State.expenses = e.data || [];
+    State.payments = pm.data || [];
+
+    render();
+  }
+
+  function applyChange(arr, payload){
+    const { eventType, new: newRow, old } = payload;
+    const id = (newRow && newRow.id) || (old && old.id);
+
+    if(eventType === "INSERT"){
+      arr.unshift(newRow);
+    } else if(eventType === "UPDATE"){
+      const i = arr.findIndex(x=>x.id===id);
+      if(i>=0) arr[i] = newRow;
+    } else if(eventType === "DELETE"){
+      const i = arr.findIndex(x=>x.id===id);
+      if(i>=0) arr.splice(i,1);
+    }
+  }
+
+  function setupRealtime(){
+    if(State.channel){
+      supabase.removeChannel(State.channel);
+      State.channel = null;
+    }
+
+    State.channel = supabase.channel("rkynd-realtime")
+      .on("postgres_changes",{event:"*",schema:"public",table:"partners"}, (p)=>{
+        applyChange(State.partners, p);
+        render();
+      })
+      .on("postgres_changes",{event:"*",schema:"public",table:"content"}, (p)=>{
+        const row = p.new || p.old;
+        if(row?.date && !inSelectedMonth(row.date)) return;
+        applyChange(State.content, p);
+        render();
+      })
+      .on("postgres_changes",{event:"*",schema:"public",table:"expenses"}, (p)=>{
+        const row = p.new || p.old;
+        if(row?.date && !inSelectedMonth(row.date)) return;
+        applyChange(State.expenses, p);
+        render();
+      })
+      .on("postgres_changes",{event:"*",schema:"public",table:"payments"}, (p)=>{
+        const row = p.new || p.old;
+        if(row?.date && !inSelectedMonth(row.date)) return;
+        applyChange(State.payments, p);
+        render();
+      })
+      .subscribe((status)=>{
+        if(status === "SUBSCRIBED"){
+          toast("good","Realtime aktif","Perubahan data akan muncul otomatis.");
+        }
+      });
+  }
+
+  function agg(){
+    const revenue = State.content.reduce((s,x)=>s+Number(x.revenue||0),0);
+    const ads = State.expenses.filter(x=>String(x.category||"").toLowerCase()==="ads").reduce((s,x)=>s+Number(x.amount||0),0);
+    const expense = State.expenses.reduce((s,x)=>s+Number(x.amount||0),0);
+    const paid = State.payments.reduce((s,x)=>s+Number(x.amount||0),0);
+    const profit = revenue - (expense + paid);
+
+    const views = State.content.reduce((s,x)=>s+Number(x.views||0),0);
+    const clicks = State.content.reduce((s,x)=>s+Number(x.clicks||0),0);
+    const orders = State.content.reduce((s,x)=>s+Number(x.orders||0),0);
+
+    const roas = ads>0 ? revenue/ads : null;
+    const conv = clicks>0 ? orders/clicks : null;
+
+    return {revenue, ads, expense, paid, profit, views, clicks, orders, roas, conv};
+  }
+
+  function partnerName(id){
+    const p = State.partners.find(x=>x.id===id);
+    return p ? p.name : "(partner?)";
+  }
+
+  function render(){
+    setTabs();
+    setSelectors();
+
+    const status = State.user
+      ? `Login: ${State.fullName} • role: ${State.role} • ${monthName(State.month)} ${State.year}`
+      : "Belum login";
+    $("status").textContent = status;
+
+    const view = $("view");
+    if(State.tab==="dashboard") view.innerHTML = renderDashboard();
+    if(State.tab==="input") view.innerHTML = renderInput();
+    if(State.tab==="partners") view.innerHTML = renderPartners();
+    if(State.tab==="data") view.innerHTML = renderData();
+    if(State.tab==="help") view.innerHTML = renderHelp();
+
+    bindActions();
+  }
+
+  function renderDashboard(){
+    const a = agg();
+    const roasTxt = a.roas===null ? "—" : a.roas.toFixed(2)+"x";
+    const convTxt = a.conv===null ? "—" : (a.conv*100).toFixed(2)+"%";
+
+    return `
+      <div class="grid">
+        <div class="card">
+          <div class="head">
+            <div>
+              <h2>Ringkasan Bulanan</h2>
+              <div class="hint">${monthName(State.month)} ${State.year}</div>
+            </div>
+            <div class="row">
+              <span class="pill">Konten: ${State.content.length}</span>
+              <span class="pill">Expense: ${State.expenses.length}</span>
+              <span class="pill">Payments: ${State.payments.length}</span>
+            </div>
+          </div>
+          <div class="body">
+            <div class="kpis">
+              <div class="kpi"><div class="label">Revenue/Komisi (Tracked)</div><div class="value">${rupiah(a.revenue)}</div><div class="sub">input dari konten</div></div>
+              <div class="kpi warn"><div class="label">Total Expense</div><div class="value">${rupiah(a.expense)}</div><div class="sub">ongkir/ads/produksi/admin</div></div>
+              <div class="kpi warn"><div class="label">Total Pembayaran</div><div class="value">${rupiah(a.paid)}</div><div class="sub">fee KOL/live/hybrid</div></div>
+              <div class="kpi ${a.profit>=0?"good":"bad"}"><div class="label">Profit Sederhana</div><div class="value">${rupiah(a.profit)}</div><div class="sub">revenue-(expense+payment)</div></div>
+
+              <div class="kpi"><div class="label">Views</div><div class="value">${a.views.toLocaleString("id-ID")}</div></div>
+              <div class="kpi"><div class="label">Clicks</div><div class="value">${a.clicks.toLocaleString("id-ID")}</div></div>
+              <div class="kpi"><div class="label">Orders</div><div class="value">${a.orders.toLocaleString("id-ID")}</div></div>
+              <div class="kpi ${a.roas!==null && a.roas>=2 ? "good" : (a.roas!==null ? "warn" : "")}">
+                <div class="label">ROAS (Revenue/Ads)</div>
+                <div class="value">${roasTxt}</div>
+                <div class="sub">Kategori Ads harus “Ads”</div>
+              </div>
+            </div>
+
+            <div style="height:12px"></div>
+            <div class="row">
+              <span class="pill">Conversion (Orders/Clicks): ${convTxt}</span>
+              <span class="pill warn">Catatan: conversion akurat kalau clicks diisi</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="head">
+            <div>
+              <h2>Checklist cepat</h2>
+              <div class="hint">Supaya kepakai tiap hari</div>
+            </div>
+          </div>
+          <div class="body">
+            <ol class="muted" style="margin:0; padding-left:18px; line-height:1.6">
+              <li>Input link konten yang tayang + views/orders (minimal).</li>
+              <li>Input biaya hari ini (ongkir/ads/produksi/admin).</li>
+              <li>Jika ada fee → input di Pembayaran.</li>
+              <li>Review Dashboard tiap akhir hari/minggu.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderInput(){
+    const isManager = State.role==="manager";
+    const partnerOptions = State.partners.map(p=>`<option value="${p.id}">${escapeHtml(p.name)}</option>`).join("");
+
+    return `
+      <div class="grid">
+        <div class="card">
+          <div class="head">
+            <div>
+              <h2>Input Konten</h2>
+              <div class="hint">Operator: insert only</div>
+            </div>
+          </div>
+          <div class="body">
+            ${State.partners.length===0 ? `
+              <div class="muted">Belum ada partner. Manager harus tambah partner dulu.</div>
+            ` : `
+              <div class="form">
+                <div class="two">
+                  <div class="field"><label>Tanggal</label><input id="c_date" type="date" value="${new Date().toISOString().slice(0,10)}"/></div>
+                  <div class="field"><label>Partner</label><select id="c_partner">${partnerOptions}</select></div>
+                </div>
+                <div class="two">
+                  <div class="field"><label>Platform</label><input id="c_platform" placeholder="TikTok/Shopee/IG"/></div>
+                  <div class="field"><label>Jenis Konten</label><input id="c_type" placeholder="UGC/Live/Showcase"/></div>
+                </div>
+                <div class="field"><label>URL</label><input id="c_url" placeholder="paste link konten" style="width:100%"/></div>
+                <div class="two">
+                  <div class="field"><label>Views</label><input id="c_views" type="number" value="0"/></div>
+                  <div class="field"><label>Clicks</label><input id="c_clicks" type="number" value="0"/></div>
+                </div>
+                <div class="two">
+                  <div class="field"><label>Orders</label><input id="c_orders" type="number" value="0"/></div>
+                  <div class="field"><label>Revenue/Komisi</label><input id="c_revenue" type="number" value="0"/></div>
+                </div>
+                <div class="actions">
+                  <button class="primary" id="saveContentBtn">Simpan Konten</button>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="head">
+            <div>
+              <h2>Input Pengeluaran</h2>
+              <div class="hint">Contoh: Ongkir Sample / Ads / Produksi / Admin</div>
+            </div>
+          </div>
+          <div class="body">
+            ${State.partners.length===0 ? `
+              <div class="muted">Belum ada partner. Manager harus tambah partner dulu.</div>
+            ` : `
+              <div class="form">
+                <div class="two">
+                  <div class="field"><label>Tanggal</label><input id="e_date" type="date" value="${new Date().toISOString().slice(0,10)}"/></div>
+                  <div class="field"><label>Partner</label><select id="e_partner">${partnerOptions}</select></div>
+                </div>
+                <div class="two">
+                  <div class="field"><label>Kategori</label><input id="e_cat" placeholder="Ongkir Sample / Ads / Produksi / Admin"/></div>
+                  <div class="field"><label>Nominal</label><input id="e_amount" type="number" value="0"/></div>
+                </div>
+                <div class="field"><label>Catatan</label><input id="e_note" placeholder="opsional" style="width:100%"/></div>
+                <div class="actions">
+                  <button class="primary" id="saveExpenseBtn">Simpan Pengeluaran</button>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="head">
+            <div>
+              <h2>Input Pembayaran</h2>
+              <div class="hint">Fee konten / Fee live / Hybrid</div>
+            </div>
+          </div>
+          <div class="body">
+            ${State.partners.length===0 ? `
+              <div class="muted">Belum ada partner. Manager harus tambah partner dulu.</div>
+            ` : `
+              <div class="form">
+                <div class="two">
+                  <div class="field"><label>Tanggal</label><input id="p_date" type="date" value="${new Date().toISOString().slice(0,10)}"/></div>
+                  <div class="field"><label>Partner</label><select id="p_partner">${partnerOptions}</select></div>
+                </div>
+                <div class="two">
+                  <div class="field"><label>Jenis</label><input id="p_type" placeholder="Fee Konten / Fee Live / Hybrid"/></div>
+                  <div class="field"><label>Nominal</label><input id="p_amount" type="number" value="0"/></div>
+                </div>
+                <div class="field"><label>Catatan</label><input id="p_note" placeholder="opsional" style="width:100%"/></div>
+                <div class="actions">
+                  <button class="primary" id="savePaymentBtn">Simpan Pembayaran</button>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+
+        <div class="card ${isManager ? "" : "hide"}">
+          <div class="head">
+            <div>
+              <h2>Manager: Tambah Partner</h2>
+              <div class="hint">Partner baru dibuat oleh manager</div>
+            </div>
+          </div>
+          <div class="body">
+            <div class="form">
+              <div class="two">
+                <div class="field"><label>Nama/Handle</label><input id="pt_name" placeholder="@kol / nama"/></div>
+                <div class="field"><label>Tipe</label><input id="pt_type" placeholder="Affiliator / KOL UGC / LIVE"/></div>
+              </div>
+              <div class="field"><label>Catatan</label><input id="pt_notes" placeholder="opsional" style="width:100%"/></div>
+              <div class="actions">
+                <button class="primary" id="savePartnerBtn">Simpan Partner</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    `;
+  }
+
+  function renderPartners(){
+    const isManager = State.role==="manager";
+
+    return `
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>Daftar Partner</h2>
+            <div class="hint">Operator hanya lihat, Manager bisa edit/delete</div>
+          </div>
+          <div class="row">
+            <span class="pill">${State.partners.length} partner</span>
+          </div>
+        </div>
+        <div class="body">
+          ${State.partners.length===0 ? `
+            <div class="muted">Belum ada partner.</div>
+          ` : `
+            <table>
+              <thead>
+                <tr>
+                  <th>Nama</th>
+                  <th>Tipe</th>
+                  <th>Catatan</th>
+                  ${isManager ? `<th>Aksi</th>` : ``}
+                </tr>
+              </thead>
+              <tbody>
+                ${State.partners.map(p=>`
+                  <tr>
+                    <td><b>${escapeHtml(p.name||"")}</b></td>
+                    <td>${escapeHtml(p.type||"")}</td>
+                    <td class="muted">${escapeHtml(p.notes||"")}</td>
+                    ${isManager ? `
+                      <td>
+                        <div class="actions">
+                          <button class="ghost" data-edit-partner="${p.id}">Edit</button>
+                          <button class="danger" data-del-partner="${p.id}">Hapus</button>
+                        </div>
+                      </td>
+                    ` : ``}
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          `}
+          <div class="muted small" style="margin-top:10px">
+            Jika realtime tidak muncul, cek publication <b>supabase_realtime</b> harus berisi tabel partners/content/expenses/payments.
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderData(){
+    const isManager = State.role==="manager";
+
+    const contentRows = State.content.slice(0,200);
+    const expenseRows = State.expenses.slice(0,200);
+    const paymentRows = State.payments.slice(0,200);
+
+    return `
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>Data Bulan Ini</h2>
+            <div class="hint">Menampilkan max 200 row per tabel agar ringan</div>
+          </div>
+          <div class="row">
+            <span class="pill">Konten ${State.content.length}</span>
+            <span class="pill">Expense ${State.expenses.length}</span>
+            <span class="pill">Payments ${State.payments.length}</span>
+          </div>
+        </div>
+        <div class="body">
+
+          <h3 style="margin:0 0 8px;font-size:13px">Konten</h3>
+          ${contentRows.length===0 ? `<div class="muted">Belum ada data konten.</div>` : `
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th><th>Partner</th><th>URL</th><th>Views</th><th>Orders</th><th>Revenue</th><th>Operator</th>
+                  ${isManager ? `<th>Aksi</th>` : ``}
+                </tr>
+              </thead>
+              <tbody>
+                ${contentRows.map(r=>`
+                  <tr>
+                    <td>${escapeHtml(r.date||"")}</td>
+                    <td>${escapeHtml(partnerName(r.partner_id))}</td>
+                    <td>${r.url ? `<a href="${escapeHtml(r.url)}" target="_blank" rel="noopener">Buka</a>` : `<span class="muted">-</span>`}</td>
+                    <td>${Number(r.views||0).toLocaleString("id-ID")}</td>
+                    <td>${Number(r.orders||0).toLocaleString("id-ID")}</td>
+                    <td>${rupiah(r.revenue||0)}</td>
+                    <td class="muted small">${escapeHtml(r.operator_name||"")}</td>
+                    ${isManager ? `
+                      <td class="actions">
+                        <button class="ghost" data-edit-content="${r.id}">Edit</button>
+                        <button class="danger" data-del-content="${r.id}">Hapus</button>
+                      </td>
+                    ` : ``}
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          `}
+
+          <div style="height:14px"></div>
+
+          <h3 style="margin:0 0 8px;font-size:13px">Pengeluaran</h3>
+          ${expenseRows.length===0 ? `<div class="muted">Belum ada data pengeluaran.</div>` : `
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th><th>Partner</th><th>Kategori</th><th>Nominal</th><th>Catatan</th><th>Operator</th>
+                  ${isManager ? `<th>Aksi</th>` : ``}
+                </tr>
+              </thead>
+              <tbody>
+                ${expenseRows.map(r=>`
+                  <tr>
+                    <td>${escapeHtml(r.date||"")}</td>
+                    <td>${escapeHtml(partnerName(r.partner_id))}</td>
+                    <td>${escapeHtml(r.category||"")}</td>
+                    <td>${rupiah(r.amount||0)}</td>
+                    <td class="muted">${escapeHtml(r.note||"")}</td>
+                    <td class="muted small">${escapeHtml(r.operator_name||"")}</td>
+                    ${isManager ? `
+                      <td class="actions">
+                        <button class="ghost" data-edit-expense="${r.id}">Edit</button>
+                        <button class="danger" data-del-expense="${r.id}">Hapus</button>
+                      </td>
+                    ` : ``}
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          `}
+
+          <div style="height:14px"></div>
+
+          <h3 style="margin:0 0 8px;font-size:13px">Pembayaran</h3>
+          ${paymentRows.length===0 ? `<div class="muted">Belum ada data pembayaran.</div>` : `
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th><th>Partner</th><th>Jenis</th><th>Nominal</th><th>Catatan</th><th>Operator</th>
+                  ${isManager ? `<th>Aksi</th>` : ``}
+                </tr>
+              </thead>
+              <tbody>
+                ${paymentRows.map(r=>`
+                  <tr>
+                    <td>${escapeHtml(r.date||"")}</td>
+                    <td>${escapeHtml(partnerName(r.partner_id))}</td>
+                    <td>${escapeHtml(r.pay_type||"")}</td>
+                    <td>${rupiah(r.amount||0)}</td>
+                    <td class="muted">${escapeHtml(r.note||"")}</td>
+                    <td class="muted small">${escapeHtml(r.operator_name||"")}</td>
+                    ${isManager ? `
+                      <td class="actions">
+                        <button class="ghost" data-edit-payment="${r.id}">Edit</button>
+                        <button class="danger" data-del-payment="${r.id}">Hapus</button>
+                      </td>
+                    ` : ``}
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          `}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderHelp(){
+    return `
+      <div class="card">
+        <div class="head">
+          <div>
+            <h2>Help</h2>
+            <div class="hint">Jika realtime tidak jalan, biasanya ini penyebabnya</div>
+          </div>
+        </div>
+        <div class="body">
+          <ol style="margin:0; padding-left:18px; line-height:1.7" class="muted">
+            <li><b>Publication masih “0 tables”</b> → Database → Publications → klik “0 tables” di supabase_realtime → tambahkan partners/content/expenses/payments.</li>
+            <li><b>RLS aktif tapi policy belum ada</b> → app tidak bisa baca/tulis (permission denied).</li>
+            <li><b>Profile manager belum di-seed</b> → akun manager dianggap operator. Set role manager via SQL.</li>
+          </ol>
+          <div style="height:12px"></div>
+          <div class="muted small">Cara tambah tabel ke publication via SQL:</div>
+          <pre style="white-space:pre-wrap;background:rgba(15,21,34,.6);border:1px solid var(--line);padding:12px;border-radius:14px;color:var(--text);font-family:var(--mono);font-size:12px;margin:10px 0 0">alter publication supabase_realtime add table public.partners;
+alter publication supabase_realtime add table public.content;
+alter publication supabase_realtime add table public.expenses;
+alter publication supabase_realtime add table public.payments;</pre>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindActions(){
+    $("reloadBtn").onclick = ()=> loadMonth();
+
+    const saveContentBtn = document.getElementById("saveContentBtn");
+    if(saveContentBtn){
+      saveContentBtn.onclick = async ()=>{
+        try{
+          const obj = {
+            date: document.getElementById("c_date").value,
+            partner_id: document.getElementById("c_partner").value,
+            platform: (document.getElementById("c_platform").value||"").trim(),
+            content_type: (document.getElementById("c_type").value||"").trim(),
+            url: (document.getElementById("c_url").value||"").trim(),
+            status: "Konten Posted",
+            views: Number(document.getElementById("c_views").value||0),
+            clicks: Number(document.getElementById("c_clicks").value||0),
+            orders: Number(document.getElementById("c_orders").value||0),
+            revenue: Number(document.getElementById("c_revenue").value||0),
+            operator_name: State.fullName,
+            created_by: State.user.id
+          };
+          const { error } = await supabase.from("content").insert([obj]);
+          if(error) throw error;
+          toast("good","Tersimpan","Konten berhasil diinput.");
+        }catch(err){
+          toast("bad","Gagal simpan konten", err.message||String(err));
+        }
+      };
+    }
+
+    const saveExpenseBtn = document.getElementById("saveExpenseBtn");
+    if(saveExpenseBtn){
+      saveExpenseBtn.onclick = async ()=>{
+        try{
+          const obj = {
+            date: document.getElementById("e_date").value,
+            partner_id: document.getElementById("e_partner").value,
+            category: (document.getElementById("e_cat").value||"").trim(),
+            amount: Number(document.getElementById("e_amount").value||0),
+            note: (document.getElementById("e_note").value||"").trim(),
+            operator_name: State.fullName,
+            created_by: State.user.id
+          };
+          const { error } = await supabase.from("expenses").insert([obj]);
+          if(error) throw error;
+          toast("good","Tersimpan","Pengeluaran berhasil diinput.");
+        }catch(err){
+          toast("bad","Gagal simpan pengeluaran", err.message||String(err));
+        }
+      };
+    }
+
+    const savePaymentBtn = document.getElementById("savePaymentBtn");
+    if(savePaymentBtn){
+      savePaymentBtn.onclick = async ()=>{
+        try{
+          const obj = {
+            date: document.getElementById("p_date").value,
+            partner_id: document.getElementById("p_partner").value,
+            pay_type: (document.getElementById("p_type").value||"").trim(),
+            amount: Number(document.getElementById("p_amount").value||0),
+            note: (document.getElementById("p_note").value||"").trim(),
+            operator_name: State.fullName,
+            created_by: State.user.id
+          };
+          const { error } = await supabase.from("payments").insert([obj]);
+          if(error) throw error;
+          toast("good","Tersimpan","Pembayaran berhasil diinput.");
+        }catch(err){
+          toast("bad","Gagal simpan pembayaran", err.message||String(err));
+        }
+      };
+    }
+
+    const savePartnerBtn = document.getElementById("savePartnerBtn");
+    if(savePartnerBtn){
+      savePartnerBtn.onclick = async ()=>{
+        try{
+          const name = (document.getElementById("pt_name").value||"").trim();
+          if(!name) return toast("warn","Nama wajib","Isi nama/handle partner.");
+          const obj = {
+            name,
+            type: (document.getElementById("pt_type").value||"").trim(),
+            notes: (document.getElementById("pt_notes").value||"").trim(),
+            created_by: State.user.id
+          };
+          const { error } = await supabase.from("partners").insert([obj]);
+          if(error) throw error;
+          toast("good","Partner tersimpan","Partner baru berhasil dibuat.");
+        }catch(err){
+          toast("bad","Gagal simpan partner", err.message||String(err));
+        }
+      };
+    }
+
+    if(State.role==="manager"){
+      document.querySelectorAll("[data-del-partner]").forEach(btn=>{
+        btn.onclick = async ()=>{
+          const id = btn.getAttribute("data-del-partner");
+          if(!confirm("Hapus partner ini?")) return;
+          const { error } = await supabase.from("partners").delete().eq("id", id);
+          if(error) toast("bad","Gagal hapus partner", error.message);
+          else toast("good","Terhapus","Partner dihapus.");
+        };
+      });
+    }
+  }
+
+  async function doLogin(){
+    try{
+      const email = ($("email").value||"").trim();
+      const password = $("password").value || "";
+      if(!email || !password) return toast("warn","Lengkapi login","Email dan password wajib.");
+
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if(error) throw error;
+
+      State.user = data.user;
+      await afterLogin();
+    }catch(err){
+      toast("bad","Login gagal", err.message||String(err));
+    }
+  }
+
+  async function afterLogin(){
+    setAuthUI(true);
+    await ensureProfile();
+    setSelectors();
+    await loadMonth();
+    setupRealtime();
+
+    $("logoutBtn").onclick = async ()=>{
+      if(State.channel) supabase.removeChannel(State.channel);
+      await supabase.auth.signOut();
+      State.user=null; State.role=null; State.fullName=null;
+      State.partners=[]; State.content=[]; State.expenses=[]; State.payments=[];
+      setAuthUI(false);
+      $("status").textContent = "Belum login";
+      toast("good","Logout","Sesi berakhir.");
+    };
+
+    toast("good","Login sukses", `Halo ${State.fullName} (${State.role}).`);
+    render();
+  }
+
+  $("loginBtn").onclick = doLogin;
+
+  const sess = await supabase.auth.getSession();
+  if(sess?.data?.session?.user){
+    State.user = sess.data.session.user;
+    await afterLogin();
+  }else{
+    setAuthUI(false);
+    setSelectors();
+    setTabs();
+    render();
+  }
+</script>
+</body>
+</html>
